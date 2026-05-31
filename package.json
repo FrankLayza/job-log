@@ -1,0 +1,20 @@
+{
+  "name": "job-log",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev:mobile": "pnpm --filter @job-log/mobile start",
+    "dev:api": "pnpm --filter @job-log/api dev",
+    "dev": "pnpm --filter @job-log/api dev & pnpm --filter @job-log/mobile start",
+    "build:api": "pnpm --filter @job-log/api build",
+    "lint": "pnpm -r run lint",
+    "typecheck": "pnpm -r exec -- npx tsc --noEmit",
+    "db:generate": "pnpm --filter @job-log/api db:generate",
+    "db:migrate": "pnpm --filter @job-log/api db:migrate",
+    "db:push": "pnpm --filter @job-log/api db:push",
+    "db:studio": "pnpm --filter @job-log/api db:studio"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
