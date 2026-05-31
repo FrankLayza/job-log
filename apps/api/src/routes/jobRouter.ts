@@ -60,5 +60,92 @@ jobRouter.get("/:id", authMiddleware, async (req, res) => {
   }
 });
 
-export default jobRouter;
+// create a job
+jobRouter.post("/create", authMiddleware, async (req, res) => {
+  try {
+    if (!req.userId) {
+      return res.status(401).json({ error: "unauthorized" });
+    }
 
+    const { company, role, status, salary, url, appliedAt, notes } = req.body;
+
+    // Validate required fields
+    if (!company || !role) {
+      return res
+        .status(400)
+        .json({ error: "company and role are required fields" });
+    }
+
+    // Parse appliedAt date if provided by the frontend
+    let parsedAppliedAt: Date | undefined = undefined;
+    if (appliedAt) {
+      const dateObj = new Date(appliedAt);
+      if (!isNaN(dateObj.getTime())) {
+        parsedAppliedAt = dateObj;
+      } else {
+        return res
+          .status(400)
+          .json({ error: "invalid date format for appliedAt" });
+      }
+    }
+
+    const newJob = await prisma.jobApplication.create({
+      data: {
+        company,
+        role,
+        status: status || undefined,
+        salary,
+        url,
+        appliedAt: parsedAppliedAt,
+        userId: req.userId,
+        notes,
+      },
+    });
+
+    res.status(201).json({ message: "Job logged successfully", newJob });
+  } catch (error) {
+    console.error("Error creating job:", error);
+    res.status(500).json({ error: "failed to create job application" });
+  }
+});
+
+//update a job status
+jobRouter.patch("/:id", authMiddleware, async (req, res) => {
+  const { id } = req.params;
+  const { status, notes } = req.body;
+  if (typeof id !== "string") {
+    return res.status(400).json({ error: "invalid job ID" });
+  }
+  try {
+    if (!req.userId) {
+        return res.status(401).json({message: "unauthorized user"})
+    }
+
+    const existingJob = await prisma.jobApplication.findUnique({
+      where: { id },
+    });
+
+    if (!existingJob) {
+      return res.status(404).json({ error: "job not found" });
+    }
+
+    if (existingJob.userId !== req.userId) {
+      return res.status(403).json({ error: "forbidden" });
+    }
+
+    const updatedJob = await prisma.jobApplication.update({
+      where: { id },
+      data: {
+        status: status || undefined,
+        notes: notes || undefined,
+      },
+    });
+
+    res.json({ message: "Job updated successfully", updatedJob });
+  } catch (error) {
+    console.error("Error updating job:", error);
+    res.status(500).json({ error: "failed to update job" });
+  }
+});
+
+export default jobRouter;
