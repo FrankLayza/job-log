@@ -10,6 +10,8 @@ import * as SplashScreen from "expo-splash-screen";
 import { StyleSheet, View } from "react-native";
 import { Button, Text } from "react-native-paper";
 import { useRouter } from "expo-router";
+import { HugeiconsIcon } from "@hugeicons/react-native";
+import { CheckCheckIcon } from "@hugeicons/core-free-icons";
 
 
 
@@ -39,6 +41,9 @@ export default function App() {
   return (
     <View style={styles.container}>
       <View style={styles.splashContainer}>
+      <View style={styles.logoCircle}>
+            <HugeiconsIcon icon={CheckCheckIcon} size={26} color="#fff" />
+          </View>
         <Text variant="headlineLarge" style={styles.splashHeader}>
           ApplyLog
         </Text>
@@ -51,7 +56,7 @@ export default function App() {
           Get Started
         </Text>
       </Button>
-      <Text style={styles.splashLinkText}>
+      <Text style={styles.splashLinkText} onPress={() => router.push("/login")}>
         Already have an account? Sign in
       </Text>
     </View>
@@ -107,4 +112,13 @@ const styles = StyleSheet.create({
     fontFamily: "SpaceGrotesk_400Regular",
     color: "#1D9E75",
   },
+  logoCircle: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: "rgba(255, 255, 255, 0.2)",
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 12,
+  }
 });

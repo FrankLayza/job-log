@@ -118,7 +118,7 @@ jobRouter.patch("/:id", authMiddleware, async (req, res) => {
   }
   try {
     if (!req.userId) {
-        return res.status(401).json({message: "unauthorized user"})
+      return res.status(401).json({ message: "unauthorized user" });
     }
 
     const existingJob = await prisma.jobApplication.findUnique({
@@ -136,8 +136,8 @@ jobRouter.patch("/:id", authMiddleware, async (req, res) => {
     const updatedJob = await prisma.jobApplication.update({
       where: { id },
       data: {
-        status: status || undefined,
-        notes: notes || undefined,
+        status: status !== undefined ? status : undefined,
+        notes: notes !== undefined ? notes : undefined,
       },
     });
 

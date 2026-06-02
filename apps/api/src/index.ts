@@ -1,6 +1,8 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
+import authRouter from "./routes/authRouter.js";
+import jobRouter from "./routes/jobRouter.js";
 
 dotenv.config();
 
@@ -20,9 +22,8 @@ app.get("/health", (_req, res) => {
   });
 });
 
-// TODO: Add routes
-// app.use("/api/auth", authRouter);
-// app.use("/api/jobs", jobsRouter);
+app.use("/auth", authRouter);
+app.use("/jobs", jobRouter);
 
 app.listen(PORT, () => {
   console.log(`🚀 Job Log API running on http://localhost:${PORT}`);
