@@ -4,7 +4,7 @@ import jwt from "jsonwebtoken";
 import prisma from "../prisma.js";
 
 const authRouter = express.Router();
-const JWT_SECRET = process.env.JWT_SECRET || "fallback-secret-replace-in-prod";
+const JWT_SECRET = process.env.JWT_SECRET!;
 
 //signup
 authRouter.post("/register", async (req, res) => {
@@ -38,10 +38,12 @@ authRouter.post("/register", async (req, res) => {
       expiresIn: "7d",
     });
 
+    const { password: _, ...userWithoutPassword } = newUser;
+
     res.json({
       message: "user created",
       token,
-      user: newUser,
+      user: userWithoutPassword,
     });
   } catch (err) {
     console.log(err);
@@ -59,18 +61,16 @@ authRouter.post("/login", async (req, res) => {
       },
     });
 
-    if (!existingUser) {
-      return res.json({
-        message: "user does not exist",
+    if (
+      !existingUser ||
+      !(await bcrypt.compare(password, existingUser.password))
+    ) {
+      return res.status(401).json({
+        message: "invalid user or password",
       });
     }
 
-    const passwordValid = await bcrypt.compare(password, existingUser.password);
-    if (!passwordValid) {
-      return res.json({
-        message: "password is incorrect",
-      });
-    }
+  
     const token = jwt.sign({ userId: existingUser.id }, JWT_SECRET, {
       expiresIn: "7d",
     });

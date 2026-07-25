@@ -41,3 +41,7 @@ yarn-error.log*
 
 # Testing
 coverage/
+
+# Local documentation
+docs/
+
