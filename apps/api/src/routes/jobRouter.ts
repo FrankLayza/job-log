@@ -153,5 +153,33 @@ jobRouter.patch("/:id", authMiddleware, async (req, res) => {
   }
 });
 
-//
+//delete a job
+jobRouter.delete("/:id", authMiddleware, async (req, res) => {
+  const { id } = req.params;
+  if (typeof id !== "string") {
+    return res.status(400).json({ message: "invalid job ID" });
+  }
+  try {
+    if (!req.userId) {
+      return res.status(401).json({ message: "unauthorized" });
+    }
+    const existingJob = await prisma.jobApplication.findUnique({
+      where: { id },
+    });
+    if (!existingJob) {
+      return res.status(404).json({ message: "job not found" });
+    }
+    if (existingJob.userId !== req.userId) {
+      return res.status(403).json({ message: "forbidden" });
+    }
+    await prisma.jobApplication.delete({
+      where: { id },
+    });
+
+    res.json({ message: "job deleted successfully" });
+  } catch (error) {
+    console.error("Error deleting job:", error);
+    res.status(500).json({ error: "failed to delete job" });
+  }
+});
 export default jobRouter;
