@@ -2,6 +2,7 @@ import express from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import prisma from "../prisma.js";
+import authMiddleware from "../middleware/authMiddleware.js";
 
 const authRouter = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET!;
@@ -87,10 +88,10 @@ authRouter.post("/login", async (req, res) => {
 });
 
 //logout
-authRouter.post("/", async (req, res) => {
+authRouter.post("/logout", authMiddleware, async (req, res) => {
   try {
     return res.json({
-      message: "User logged out",
+      message: "Successfully logged out",
     });
   } catch (error) {
     console.log(error);

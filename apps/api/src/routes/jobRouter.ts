@@ -112,7 +112,7 @@ jobRouter.post("/create", authMiddleware, async (req, res) => {
 //update a job status
 jobRouter.patch("/:id", authMiddleware, async (req, res) => {
   const { id } = req.params;
-  const { status, notes } = req.body;
+  const { status, notes, company, salary, location, url, role } = req.body;
   if (typeof id !== "string") {
     return res.status(400).json({ error: "invalid job ID" });
   }
@@ -138,6 +138,11 @@ jobRouter.patch("/:id", authMiddleware, async (req, res) => {
       data: {
         status: status !== undefined ? status : undefined,
         notes: notes !== undefined ? notes : undefined,
+        company: company !== undefined ? company : undefined,
+        salary: salary !== undefined ? salary : undefined,
+        url: url !== undefined ? url : undefined,
+        location: location !== undefined ? location : undefined,
+        role: role !== undefined ? role : undefined,
       },
     });
 
@@ -148,4 +153,5 @@ jobRouter.patch("/:id", authMiddleware, async (req, res) => {
   }
 });
 
+//
 export default jobRouter;
