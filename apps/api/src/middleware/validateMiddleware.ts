@@ -1,0 +1,16 @@
+import { Request, Response, NextFunction } from "express";
+import { z } from "zod";
+
+export function validateMiddleware(schema: z.ZodTypeAny) {
+    return (req: Request, res: Response, next: NextFunction) => {
+        try {
+            schema.parse(req.body);
+            next();
+        } catch (error) {
+            // @ts-ignore
+            res.status(400).json({ error: error.issues });
+        }
+    };
+}
+
+export default validateMiddleware;
