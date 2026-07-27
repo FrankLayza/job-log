@@ -45,4 +45,38 @@ export const register = async (req: Request, res: Response) => {
     console.log(err);
     res.status(500).json({ message: "internal server error" });
   }
-}
+};
+
+export const login = async (req: Request, res: Response) => {
+    const { email, password } = req.body;
+    try {
+      const existingUser = await prisma.user.findUnique({
+        where: {
+          email,
+        },
+      });
+  
+      if (
+        !existingUser ||
+        !(await bcrypt.compare(password, existingUser.password))
+      ) {
+        return res.status(401).json({
+          message: "invalid user or password",
+        });
+      }
+  
+    
+      const token = jwt.sign({ userId: existingUser.id }, JWT_SECRET, {
+        expiresIn: "7d",
+      });
+  
+      res.json({
+        message: "Login Successful",
+        token,
+        user: existingUser,
+      });
+    } catch (error) {
+      console.log(error);
+      res.status(500).json({ message: "internal server error during login" });
+    }
+  }
