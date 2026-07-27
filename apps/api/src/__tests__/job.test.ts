@@ -11,7 +11,7 @@ describe("Jobs API Endpoints", () => {
       .post("/auth/register")
       .send({
         email: `tester-${Date.now()}@example.com`,
-        password: "password",
+        password: "password123",
         name: "Test User",
       });
     authToken = registerRes.body.token;
@@ -19,57 +19,61 @@ describe("Jobs API Endpoints", () => {
 
   it("should create a job", async () => {
     const response = await request(app)
-      .post("/jobs")
+      .post("/jobs/create")
       .set("Authorization", `Bearer ${authToken}`)
       .send({
-        title: "Test Job",
-        description: "Test Job Description",
-        status: "pending",
+        company: "Google",
+        role: "Software Engineer",
+        status: "APPLIED",
+        salary: "$150,000",
       });
+
     expect(response.statusCode).toBe(201);
-    expect(response.body.message).toBe("Job created successfully");
-    expect(response.body.job).toHaveProperty("id");
-    createJobId = response.body.job.id;
+    expect(response.body.message).toBe("Job logged successfully");
+    expect(response.body.newJob).toHaveProperty("id");
+    createJobId = response.body.newJob.id;
   });
 
   it("should get all jobs", async () => {
     const response = await request(app)
       .get("/jobs")
       .set("Authorization", `Bearer ${authToken}`);
+
     expect(response.statusCode).toBe(200);
-    expect(response.body.message).toBe("Jobs fetched successfully");
-    expect(response.body.jobs).toBeInstanceOf(Array);
+    expect(Array.isArray(response.body)).toBe(true);
+    expect(response.body.length).toBeGreaterThan(0);
   });
 
   it("should get a job by id", async () => {
     const response = await request(app)
       .get(`/jobs/${createJobId}`)
       .set("Authorization", `Bearer ${authToken}`);
+
     expect(response.statusCode).toBe(200);
-    expect(response.body.message).toBe("Job fetched successfully");
-    expect(response.body.job).toHaveProperty("id", createJobId);
+    expect(response.body).toHaveProperty("id", createJobId);
   });
 
   it("should update a job", async () => {
     const response = await request(app)
-      .put(`/jobs/${createJobId}`)
+      .patch(`/jobs/${createJobId}`)
       .set("Authorization", `Bearer ${authToken}`)
       .send({
-        title: "Updated Job",
-        description: "Updated Job Description",
-        status: "completed",
+        status: "INTERVIEWING",
+        notes: "Scheduled phone screen",
       });
+
     expect(response.statusCode).toBe(200);
     expect(response.body.message).toBe("Job updated successfully");
-    expect(response.body.job).toHaveProperty("id", createJobId);
-    expect(response.body.job).toHaveProperty("status", "completed");
+    expect(response.body.updatedJob).toHaveProperty("id", createJobId);
+    expect(response.body.updatedJob).toHaveProperty("status", "INTERVIEWING");
   });
 
   it("should delete a job", async () => {
     const response = await request(app)
       .delete(`/jobs/${createJobId}`)
       .set("Authorization", `Bearer ${authToken}`);
+
     expect(response.statusCode).toBe(200);
-    expect(response.body.message).toBe("Job deleted successfully");
+    expect(response.body.message).toBe("job deleted successfully");
   });
 });
