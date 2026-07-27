@@ -1,5 +1,7 @@
 import express from "express";
 import authMiddleware from "../middleware/authMiddleware.js";
+import validateMiddleware from "../middleware/validateMiddleware.js";
+import { CreateJobSchema, UpdateJobSchema } from "@job-log/shared";
 import prisma from "../prisma.js";
 
 const jobRouter = express.Router();
@@ -61,7 +63,7 @@ jobRouter.get("/:id", authMiddleware, async (req, res) => {
 });
 
 // create a job
-jobRouter.post("/create", authMiddleware, async (req, res) => {
+jobRouter.post("/create", authMiddleware, validateMiddleware(CreateJobSchema), async (req, res) => {
   try {
     if (!req.userId) {
       return res.status(401).json({ error: "unauthorized" });
@@ -69,14 +71,6 @@ jobRouter.post("/create", authMiddleware, async (req, res) => {
 
     const { company, role, status, salary, url, appliedAt, notes } = req.body;
 
-    // Validate required fields
-    if (!company || !role) {
-      return res
-        .status(400)
-        .json({ error: "company and role are required fields" });
-    }
-
-    // Parse appliedAt date if provided by the frontend
     let parsedAppliedAt: Date | undefined = undefined;
     if (appliedAt) {
       const dateObj = new Date(appliedAt);
@@ -110,7 +104,7 @@ jobRouter.post("/create", authMiddleware, async (req, res) => {
 });
 
 //update a job status
-jobRouter.patch("/:id", authMiddleware, async (req, res) => {
+jobRouter.patch("/:id", authMiddleware,validateMiddleware(UpdateJobSchema), async (req, res) => {
   const { id } = req.params;
   const { status, notes, company, salary, location, url, role } = req.body;
   if (typeof id !== "string") {

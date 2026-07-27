@@ -3,16 +3,16 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import prisma from "../prisma.js";
 import authMiddleware from "../middleware/authMiddleware.js";
+import validateMiddleware from "../middleware/validateMiddleware.js";
+import { RegisterSchema, LoginSchema } from "@job-log/shared";
 
 const authRouter = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET!;
 
 //signup
-authRouter.post("/register", async (req, res) => {
+authRouter.post("/register", validateMiddleware(RegisterSchema), async (req, res) => {
   const { email, password, name } = req.body;
-  if (!email || !password || !name) {
-    return res.status(400).json({ error: "all fields are required" });
-  }
+ 
   try {
     const existingUser = await prisma.user.findUnique({
       where: {
@@ -53,7 +53,7 @@ authRouter.post("/register", async (req, res) => {
 });
 
 //login
-authRouter.post("/login", async (req, res) => {
+authRouter.post("/login", validateMiddleware(LoginSchema), async (req, res) => {
   const { email, password } = req.body;
   try {
     const existingUser = await prisma.user.findUnique({
