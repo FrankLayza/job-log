@@ -3,11 +3,11 @@ import cors from "cors";
 import dotenv from "dotenv";
 import authRouter from "./routes/authRouter.js";
 import jobRouter from "./routes/jobRouter.js";
-
+import {env} from  "./env.js"
 dotenv.config();
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = env.PORT || 3000;
 
 // Middleware
 app.use(cors());
