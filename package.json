@@ -5,6 +5,7 @@
   "scripts": {
     "dev:mobile": "pnpm --filter @job-log/mobile start",
     "dev:api": "pnpm --filter @job-log/api dev",
+    "dev:api:bun": "pnpm --filter @job-log/api dev:bun",
     "dev": "pnpm --filter @job-log/api dev & pnpm --filter @job-log/mobile start",
     "build:api": "pnpm --filter @job-log/api build",
     "lint": "pnpm -r run lint",
