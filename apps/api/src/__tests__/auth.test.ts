@@ -23,4 +23,23 @@ describe("Auth", () => {
         expect(response.body.message).toBe("Login Successful");
         expect(response.body.user).toHaveProperty("id");
     });
+
+    it("should return error for non existent user", async () => {
+        const response = await request(app).post("/auth/login").send({
+            email: "nonexistent@example.com",
+            password: "password",
+        });
+        expect(response.statusCode).toBe(401);
+        expect(response.body.message).toBe("invalid user or password");
+    });
+
+    it("should return error for existing user", async () => {
+        const response = await request(app).post("/auth/register").send({
+            email: "test@example.com",
+            password: "password",
+            name: "Test",
+        });
+        expect(response.statusCode).toBe(200);
+        expect(response.body.message).toBe("user already exists");
+    });
 });
