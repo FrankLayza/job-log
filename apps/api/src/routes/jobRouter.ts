@@ -2,7 +2,6 @@ import express from "express";
 import authMiddleware from "../middleware/authMiddleware.js";
 import validateMiddleware from "../middleware/validateMiddleware.js";
 import { CreateJobSchema, UpdateJobSchema } from "@job-log/shared";
-import prisma from "../prisma.js";
 import {
   createJob,
   deleteJob,

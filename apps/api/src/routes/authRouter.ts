@@ -5,52 +5,13 @@ import prisma from "../prisma.js";
 import authMiddleware from "../middleware/authMiddleware.js";
 import validateMiddleware from "../middleware/validateMiddleware.js";
 import { RegisterSchema, LoginSchema } from "@job-log/shared";
+import { register } from "../controllers/authController.js";
 
 const authRouter = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET!;
 
 //signup
-authRouter.post("/register", validateMiddleware(RegisterSchema), async (req, res) => {
-  const { email, password, name } = req.body;
- 
-  try {
-    const existingUser = await prisma.user.findUnique({
-      where: {
-        email,
-      },
-    });
-
-    if (existingUser) {
-      return res.json({
-        message: "user already exists",
-      });
-    }
-
-    const hashedPassword = await bcrypt.hash(password, 10);
-    const newUser = await prisma.user.create({
-      data: {
-        email,
-        password: hashedPassword,
-        name,
-      },
-    });
-
-    const token = jwt.sign({ userId: newUser.id }, JWT_SECRET, {
-      expiresIn: "7d",
-    });
-
-    const { password: _, ...userWithoutPassword } = newUser;
-
-    res.json({
-      message: "user created",
-      token,
-      user: userWithoutPassword,
-    });
-  } catch (err) {
-    console.log(err);
-    res.status(500).json({ message: "internal server error" });
-  }
-});
+authRouter.post("/register", validateMiddleware(RegisterSchema), register );
 
 //login
 authRouter.post("/login", validateMiddleware(LoginSchema), async (req, res) => {
