@@ -91,7 +91,7 @@ export default function Login() {
           <View style={styles.inputGroup}>
             <Text style={styles.inputLabel}>Email address</Text>
             <TextInput
-              placeholder="frankez478@gmail.com"
+              placeholder="example@gmail.com"
               placeholderTextColor="#B0B9B5"
               value={email}
               onChangeText={setEmail}

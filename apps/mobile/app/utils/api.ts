@@ -2,7 +2,7 @@ import { Platform } from "react-native";
 
 // If testing in an emulator or device, localhost might not work.
 // But for Expo Web (which is currently running), localhost is perfect.
-const API_URL = "http://localhost:3000";
+const API_URL = "http://localhost:3001";
 
 let tokenInMemory = "";
 let userInMemory: any = null;

@@ -1,11 +1,11 @@
 import prisma from "../prisma.js";
 import {Request, Response} from "express"
-import jwt from "jsonwebtoken";
+import jwt, { type SignOptions } from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import {env} from "../env.js"
 
 const JWT_SECRET = env.JWT_SECRET;
-
+const JWT_EXPIRES_IN = env.JWT_EXPIRES_IN!;
 export const register = async (req: Request, res: Response) => {
   const { email, password, name } = req.body;
  
@@ -32,7 +32,7 @@ export const register = async (req: Request, res: Response) => {
     });
 
     const token = jwt.sign({ userId: newUser.id }, JWT_SECRET, {
-      expiresIn: "7d",
+      expiresIn: JWT_EXPIRES_IN as SignOptions["expiresIn"],
     });
 
     const { password: _, ...userWithoutPassword } = newUser;
@@ -68,13 +68,14 @@ export const login = async (req: Request, res: Response) => {
   
     
       const token = jwt.sign({ userId: existingUser.id }, JWT_SECRET, {
-        expiresIn: "7d",
+        expiresIn: JWT_EXPIRES_IN as SignOptions["expiresIn"],
       });
-  
+      
+      const { password: _, ...userWithoutPassword } = existingUser;
       res.json({
         message: "Login Successful",
         token,
-        user: existingUser,
+        user: userWithoutPassword,
       });
     } catch (error) {
       console.log(error);

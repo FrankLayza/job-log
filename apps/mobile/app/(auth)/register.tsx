@@ -97,7 +97,7 @@ export default function Register() {
           <View style={styles.inputGroup}>
             <Text style={styles.inputLabel}>Full name</Text>
             <TextInput
-              placeholder="Anthony Frank"
+              placeholder="John Doe"
               placeholderTextColor="#B0B9B5"
               value={name}
               onChangeText={setName}
@@ -118,7 +118,7 @@ export default function Register() {
           <View style={styles.inputGroup}>
             <Text style={styles.inputLabel}>Email address</Text>
             <TextInput
-              placeholder="frankez478@gmail.com"
+              placeholder="youremail@example.com"
               placeholderTextColor="#B0B9B5"
               value={email}
               onChangeText={setEmail}
