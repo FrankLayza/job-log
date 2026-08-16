@@ -10,9 +10,8 @@ interface UserProfileProps {
 }
 
 export default function UserProfile({ user, onLogout }: UserProfileProps) {
-  // Get Initials for Avatar
   const getUserInitials = () => {
-    if (!user || !user.name) return "AF";
+    if (!user || !user.name) return "";
     const parts = user.name.split(" ");
     if (parts.length >= 2) {
       return (parts[0][0] + parts[1][0]).toUpperCase();
@@ -31,9 +30,9 @@ export default function UserProfile({ user, onLogout }: UserProfileProps) {
           <Text style={styles.profileBigAvatarText}>{getUserInitials()}</Text>
         </View>
         <Text variant="headlineMedium" style={styles.profileName}>
-          {user?.name || "Anthony Frank"}
+          {user?.name}
         </Text>
-        <Text style={styles.profileEmail}>{user?.email || "frankez478@gmail.com"}</Text>
+        <Text style={styles.profileEmail}>{user?.email}</Text>
       </View>
 
       <View style={styles.profileSection}>
@@ -46,7 +45,7 @@ export default function UserProfile({ user, onLogout }: UserProfileProps) {
             </View>
             <View style={styles.profileRowDetails}>
               <Text style={styles.profileRowLabel}>Name</Text>
-              <Text style={styles.profileRowValue}>{user?.name || "Anthony Frank"}</Text>
+              <Text style={styles.profileRowValue}>{user?.name}</Text>
             </View>
           </View>
 
@@ -56,13 +55,19 @@ export default function UserProfile({ user, onLogout }: UserProfileProps) {
             </View>
             <View style={styles.profileRowDetails}>
               <Text style={styles.profileRowLabel}>Email</Text>
-              <Text style={styles.profileRowValue}>{user?.email || "frankez478@gmail.com"}</Text>
+              <Text style={styles.profileRowValue}>{user?.email}</Text>
             </View>
           </View>
         </View>
 
-        <Button mode="outlined" style={styles.logoutButton} onPress={onLogout}>
-          <Text style={styles.logoutButtonText}>Log out</Text>
+        <Button
+          mode="outlined"
+          style={styles.logoutButton}
+          textColor="#DC2626"
+          labelStyle={styles.logoutButtonText}
+          onPress={onLogout}
+        >
+          Log out
         </Button>
       </View>
     </ScrollView>
@@ -159,9 +164,13 @@ const styles = StyleSheet.create({
   logoutButton: {
     borderColor: "#DC2626",
     borderRadius: 16,
+    borderWidth: 1,
+    backgroundColor: "transparent",
+    overflow: "hidden",
   },
   logoutButtonText: {
     color: "#DC2626",
     fontFamily: "SpaceGrotesk_700Bold",
+    fontSize: 14,
   },
 });

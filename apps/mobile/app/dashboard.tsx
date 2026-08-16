@@ -43,8 +43,6 @@ export default function Dashboard() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<TabType>("home");
   const [user, setUser] = useState<{ name: string; email: string } | null>(null);
-  
-  // Job Data States
   const [jobs, setJobs] = useState<JobApplication[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -75,6 +73,9 @@ export default function Dashboard() {
     }
   };
 
+  const handleRedirect = async () => {
+    router.push("/profile")
+  }
   // Fetch Job Applications
   const fetchJobs = async () => {
     try {
@@ -121,6 +122,7 @@ export default function Dashboard() {
             loading={loading}
             onNavigateToAdd={() => setActiveTab("add")}
             onNavigateToJobs={() => setActiveTab("jobs")}
+            onNavigateToProfile={() => setActiveTab("profile")}
           />
         )}
 

@@ -31,6 +31,7 @@ interface HomeDashboardProps {
   loading: boolean;
   onNavigateToAdd: () => void;
   onNavigateToJobs: () => void;
+  onNavigateToProfile: () => void;
 }
 
 export default function HomeDashboard({
@@ -39,6 +40,7 @@ export default function HomeDashboard({
   loading,
   onNavigateToAdd,
   onNavigateToJobs,
+  onNavigateToProfile,
 }: HomeDashboardProps) {
   // Date Formatting Helper
   const formatDate = (dateString: string) => {
@@ -108,7 +110,9 @@ export default function HomeDashboard({
           </Text>
         </View>
         <View style={styles.profileAvatar}>
-          <Text style={styles.profileAvatarText}>{getUserInitials()}</Text>
+          <TouchableOpacity onPress={onNavigateToProfile}>
+            <Text style={styles.profileAvatarText}>{getUserInitials()}</Text>
+          </TouchableOpacity>
         </View>
       </View>
 

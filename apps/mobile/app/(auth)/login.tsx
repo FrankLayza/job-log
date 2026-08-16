@@ -24,7 +24,7 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  
+
   const [fontsLoaded] = useFonts({
     SpaceGrotesk_400Regular,
     SpaceGrotesk_500Medium,
@@ -71,7 +71,7 @@ export default function Login() {
   if (!fontsLoaded) return null;
 
   return (
-    <ScrollView 
+    <ScrollView
       style={styles.scrollView}
       contentContainerStyle={styles.scrollContent}
       showsVerticalScrollIndicator={false}
@@ -131,34 +131,14 @@ export default function Login() {
             />
           </View>
 
-          <Text 
-            style={styles.forgotPasswordLink} 
+          <Text
+            style={styles.forgotPasswordLink}
             onPress={() => console.log("Forgot password press")}
           >
             Forgot password?
           </Text>
-
-          <View style={styles.dividerContainer}>
-            <View style={styles.dividerLine} />
-            <Text style={styles.dividerText}>or continue with</Text>
-            <View style={styles.dividerLine} />
-          </View>
-
-          <Button 
-            style={styles.googleButton} 
-            mode="outlined"
-            icon={() => <HugeiconsIcon icon={GoogleIcon} size={18} color="#374151" />}
-            onPress={() => console.log("Google press")}
-          >
-            <Text style={styles.googleButtonText}>Continue with Google</Text>
-          </Button>
-
-          {error ? (
-            <Text style={styles.formErrorText}>{error}</Text>
-          ) : null}
-
-          <Button 
-            style={styles.formButton} 
+          <Button
+            style={styles.formButton}
             mode="contained"
             onPress={handleLogin}
             loading={loading}
@@ -169,9 +149,31 @@ export default function Login() {
             </Text>
           </Button>
 
+          <View style={styles.dividerContainer}>
+            <View style={styles.dividerLine} />
+            <Text style={styles.dividerText}>or</Text>
+            <View style={styles.dividerLine} />
+          </View>
+
+          <Button
+            style={styles.googleButton}
+            mode="outlined"
+            icon={() => (
+              <HugeiconsIcon icon={GoogleIcon} size={18} color="#374151" />
+            )}
+            onPress={() => console.log("Google press")}
+          >
+            <Text style={styles.googleButtonText}>Continue with Google</Text>
+          </Button>
+
+          {error ? <Text style={styles.formErrorText}>{error}</Text> : null}
+
           <View style={styles.footer}>
             <Text style={styles.footerText}>Don't have an account? </Text>
-            <Text style={styles.footerLink} onPress={() => router.push("/register")}>
+            <Text
+              style={styles.footerLink}
+              onPress={() => router.push("/register")}
+            >
               Create one
             </Text>
           </View>
