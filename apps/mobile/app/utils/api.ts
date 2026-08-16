@@ -17,7 +17,10 @@ export const getStorageItem = async (key: string): Promise<string | null> => {
   return await AsyncStorage.getItem(key);
 };
 
-export const setStorageItem = async (key: string, value: string): Promise<void> => {
+export const setStorageItem = async (
+  key: string,
+  value: string,
+): Promise<void> => {
   if (Platform.OS === "web") {
     localStorage.setItem(key, value);
     return;
@@ -43,8 +46,7 @@ export const removeStorageItem = async (key: string): Promise<void> => {
 };
 
 export const apiFetch = async (endpoint: string, options: RequestInit = {}) => {
-  const token = await getStorageItem("token");
-  
+  const token = Platform.OS !== "web" ? await getStorageItem("token") : null;
   const headers = {
     "Content-Type": "application/json",
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -55,13 +57,15 @@ export const apiFetch = async (endpoint: string, options: RequestInit = {}) => {
     const response = await fetch(`${API_URL}${endpoint}`, {
       ...options,
       headers,
-      credentials: Platform.OS === "web" ? "include" : "same-origin"
+      credentials: Platform.OS === "web" ? "include" : "same-origin",
     });
 
     if (!response.ok) {
       const errData = await response.json().catch(() => ({}));
       // FIXED: prioritizes errData.message to match your Express controller format
-      throw new Error(errData.message || errData.error || `API Error: ${response.status}`);
+      throw new Error(
+        errData.message || errData.error || `API Error: ${response.status}`,
+      );
     }
 
     return await response.json();

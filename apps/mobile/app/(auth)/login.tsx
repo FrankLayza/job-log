@@ -17,6 +17,7 @@ import {
 } from "@expo-google-fonts/space-grotesk";
 import * as SplashScreen from "expo-splash-screen";
 import { apiFetch, setStorageItem } from "../utils/api";
+import { Platform } from "react-native";
 
 export default function Login() {
   const router = useRouter();
@@ -48,7 +49,11 @@ export default function Login() {
     try {
       const res = await apiFetch("/auth/login", {
         method: "POST",
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({
+          email,
+          password,
+          clientType: Platform.OS === "web" ? "web" : "mobile",
+        }),
       });
 
       if (res.token) {
