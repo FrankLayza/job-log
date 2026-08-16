@@ -1,52 +1,44 @@
 import { Platform } from "react-native";
+import * as SecureStore from "expo-secure-store";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
-// If testing in an emulator or device, localhost might not work.
-// But for Expo Web (which is currently running), localhost is perfect.
-const API_URL = "http://localhost:3001";
-
-let tokenInMemory = "";
-let userInMemory: any = null;
+// Android emulators connect via 10.0.2.2, iOS emulators/web use localhost
+const DEV_HOST = Platform.OS === "android" ? "10.0.2.2" : "localhost";
+const API_URL = `http://${DEV_HOST}:3001`;
 
 export const getStorageItem = async (key: string): Promise<string | null> => {
   if (Platform.OS === "web") {
-    try {
-      return localStorage.getItem(key);
-    } catch {
-      return key === "token" ? tokenInMemory : JSON.stringify(userInMemory);
-    }
+    return localStorage.getItem(key);
   }
-  return key === "token" ? tokenInMemory : JSON.stringify(userInMemory);
+  // Native Mobile persistent cross-platform handling
+  if (key === "token") {
+    return await SecureStore.getItemAsync(key);
+  }
+  return await AsyncStorage.getItem(key);
 };
 
 export const setStorageItem = async (key: string, value: string): Promise<void> => {
   if (Platform.OS === "web") {
-    try {
-      localStorage.setItem(key, value);
-      return;
-    } catch {}
+    localStorage.setItem(key, value);
+    return;
   }
+  // Securely encrypt access tokens on iOS/Android keychain
   if (key === "token") {
-    tokenInMemory = value;
-  } else if (key === "user") {
-    try {
-      userInMemory = JSON.parse(value);
-    } catch {
-      userInMemory = value;
-    }
+    await SecureStore.setItemAsync(key, value);
+  } else {
+    await AsyncStorage.setItem(key, value);
   }
 };
 
 export const removeStorageItem = async (key: string): Promise<void> => {
   if (Platform.OS === "web") {
-    try {
-      localStorage.removeItem(key);
-      return;
-    } catch {}
+    localStorage.removeItem(key);
+    return;
   }
   if (key === "token") {
-    tokenInMemory = "";
-  } else if (key === "user") {
-    userInMemory = null;
+    await SecureStore.deleteItemAsync(key);
+  } else {
+    await AsyncStorage.removeItem(key);
   }
 };
 
@@ -56,7 +48,7 @@ export const apiFetch = async (endpoint: string, options: RequestInit = {}) => {
   const headers = {
     "Content-Type": "application/json",
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    ...(options.headers || {}),
+    ...((options.headers as Record<string, string>) || {}),
   };
 
   try {
@@ -67,10 +59,11 @@ export const apiFetch = async (endpoint: string, options: RequestInit = {}) => {
 
     if (!response.ok) {
       const errData = await response.json().catch(() => ({}));
-      throw new Error(errData.error || errData.message || `API Error: ${response.status}`);
+      // FIXED: prioritizes errData.message to match your Express controller format
+      throw new Error(errData.message || errData.error || `API Error: ${response.status}`);
     }
 
-    return response.json();
+    return await response.json();
   } catch (error: any) {
     console.error(`apiFetch failed for ${endpoint}:`, error);
     throw error;

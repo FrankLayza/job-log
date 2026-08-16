@@ -7,6 +7,7 @@ import {env} from  "./env.js"
 import { APPLICATION_STATUSES } from "@job-log/shared";
 import swaggerJSDoc from "swagger-jsdoc";
 import swaggerUi from "swagger-ui-express";
+import cookieParser from "cookie-parser"
 dotenv.config();
 
 const app = express();
@@ -119,6 +120,7 @@ const specs = swaggerJSDoc({
 });
 
 // Middleware
+app.use(cookieParser)
 app.use(cors({
   origin: true,
   credentials: true,
