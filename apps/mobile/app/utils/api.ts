@@ -55,6 +55,7 @@ export const apiFetch = async (endpoint: string, options: RequestInit = {}) => {
     const response = await fetch(`${API_URL}${endpoint}`, {
       ...options,
       headers,
+      credentials: Platform.OS === "web" ? "include" : "same-origin"
     });
 
     if (!response.ok) {

@@ -120,7 +120,7 @@ const specs = swaggerJSDoc({
 });
 
 // Middleware
-app.use(cookieParser)
+app.use(cookieParser())
 app.use(cors({
   origin: true,
   credentials: true,
